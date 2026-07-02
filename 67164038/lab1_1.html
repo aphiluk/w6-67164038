@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>สร้างตัวแปรและชนิดข้อมูล</title>
+</head>
+
+<body>
+    <h2>ผลลัพธ์การแสดงข้อมูล</h2>
+    <div id="output"></div>
+
+    <script>
+        let studentName = "Aphipluk";
+        let studentAge = 21;
+        let isGraduated = false;
+        let scores = [85, 90, 78];
+        let student = { id: "67164038", name: "Aphiluk", grade: "A" };
+
+        console.log("--- ตรวจสอบชนิดข้อมูล ---");
+        console.log("Name:", studentName, ", Type:", typeof studentName);
+        console.log("Age:", studentAge, ", Type:", typeof studentAge);
+        console.log("isGraduated:", isGraduated, ", Type:", typeof isGraduated);
+        console.log("Scores (Array):", scores, ", Type:", typeof scores);
+        console.log("Student (Object):", student, ", Type:", typeof student);
+
+        let outputDiv = document.getElementById("output");
+        let averageGrade = (
+            scores.reduce((a, b) => a + b, 0) / scores.length
+        ).toFixed(2);
+
+        outputDiv.innerHTML = `
+            Name: ${studentName}<br>
+            Age: ${studentAge}<br>
+            Average Grade: ${averageGrade}
+        `;
+
+        console.log("--- ทดสอบการแปลงชนิดข้อมูล ---");
+        let stringNumber = "123.45";
+
+        console.log("ค่าเริ่มต้น (String):", stringNumber);
+        console.log("แปลงเป็น Integer ด้วย parseInt():", parseInt(stringNumber));
+        console.log(
+            "แปลงเป็น Float ด้วย parseFloat():",
+            parseFloat(stringNumber),
+        );
+        console.log(
+            "แปลงตัวเลขเป็น String ด้วย String():",
+            String(studentAge),
+            ", Type:",
+            typeof String(studentAge),
+        );
+    </script>
+</body>
+
+</html>

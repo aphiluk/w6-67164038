@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.2b: ตะกร้าสินค้า (sessionStorage)</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; max-width: 500px; margin-bottom: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .total { font-weight: bold; text-align: right; font-size: 1.2em; color: red; }
+        .compare-box { background-color: #e9ecef; padding: 15px; border-radius: 5px; max-width: 600px; }
+    </style>
+</head>
+<body>
+    <h2>สรุปตะกร้าสินค้า</h2>
+    
+    <div id="cartDisplay"></div>
+
+    <br>
+    <a href="lab4_2a.html">กลับไปเลือกสินค้าเพิ่ม</a>
+    
+    <hr>
+    
+
+    <script>
+        window.onload = function() {
+            let cartData = sessionStorage.getItem('shoppingCart');
+            let displayDiv = document.getElementById('cartDisplay');
+            
+            if (cartData && cartData !== "[]") {
+                let cart = JSON.parse(cartData);
+                let total = 0;
+                
+                let html = `<table>
+                    <tr><th>ชื่อสินค้า</th><th>ราคา (บาท)</th></tr>`;
+                
+                cart.forEach(item => {
+                    html += `<tr><td>${item.name}</td><td>${item.price.toFixed(2)}</td></tr>`;
+                    total += item.price;
+                });
+                
+                html += `<tr><td colspan="2" class="total">ราคารวมสุทธิ: ${total.toFixed(2)} บาท</td></tr>`;
+                html += `</table>`;
+                
+                displayDiv.innerHTML = html;
+            } else {
+                displayDiv.innerHTML = "<p>ไม่มีสินค้าในตะกร้า</p>";
+            }
+        };
+    </script>
+</body>
+</html>

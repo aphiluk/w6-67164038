@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 8.1: ตารางผ่อนชำระสินเชื่อ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            width: 150px;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 8px;
+            width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        #summary {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>ระบบคำนวณสินเชื่อ</h2>
+        <div class="form-group">
+            <label for="loanAmount">จำนวนเงินกู้ (บาท):</label>
+            <input type="number" id="loanAmount" value="100000">
+        </div>
+        <div class="form-group">
+            <label for="interestRate">อัตราดอกเบี้ย (% ต่อปี):</label>
+            <input type="number" id="interestRate" value="5">
+        </div>
+        <div class="form-group">
+            <label for="months">ระยะเวลา (งวด/เดือน):</label>
+            <input type="number" id="months" value="12">
+        </div>
+
+        <button onclick="generateAmortizationTable()">คำนวณและสร้างตาราง</button>
+
+        <div id="amortizationTable"></div>
+        <div id="summary"></div>
+    </div>
+
+    <script>
+        function generateAmortizationTable() {
+            let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+            let interestRate = parseFloat(document.getElementById("interestRate").value) / 100 / 12;
+            let months = parseInt(document.getElementById("months").value);
+
+            let monthlyPayment = (loanAmount * interestRate * Math.pow(1 + interestRate, months)) /
+                (Math.pow(1 + interestRate, months) - 1);
+
+            let tableHtml = "<table><tr><th>งวดที่</th><th>ค่างวด</th><th>ดอกเบี้ย</th><th>เงินต้น</th><th>คงเหลือ</th></tr>";
+
+            let remaining = loanAmount;
+            let totalInterest = 0;
+
+            for (let i = 1; i <= months; i++) {
+                let interest = remaining * interestRate;
+                let principal = monthlyPayment - interest;
+                remaining -= principal;
+                totalInterest += interest;
+
+                tableHtml += `<tr>
+                        <td>${i}</td>
+                        <td>${monthlyPayment.toFixed(2)}</td>
+                        <td>${interest.toFixed(2)}</td>
+                        <td>${principal.toFixed(2)}</td>
+                        <td>${Math.max(0, remaining).toFixed(2)}</td>
+                      </tr>`;
+            }
+
+            tableHtml += "</table>";
+            document.getElementById("amortizationTable").innerHTML = tableHtml;
+
+            document.getElementById("summary").innerHTML = `
+        <p>ค่างวดต่อเดือน: ${monthlyPayment.toFixed(2)} บาท</p>
+        <p>รวมเงินที่ต้องชำระ: ${(monthlyPayment * months).toFixed(2)} บาท</p>
+        <p>ดอกเบี้ยรวม: ${totalInterest.toFixed(2)} บาท</p>
+    `;
+        }
+    </script>
+
+</body>
+
+</html>

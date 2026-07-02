@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7.1: ระบบจัดการข้อมูลนักเรียน</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 20px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ddd;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #28a745;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>ระบบจัดการข้อมูลนักเรียน</h2>
+
+    <div id="studentTable"></div>
+
+    <h3>นักเรียนที่ได้เกรด A:</h3>
+    <p id="gradeA" class="highlight"></p>
+
+    <script>
+        const students = [
+            { id: 1, name: "ขันแดง จานดี", scores: [85, 90, 88], grade: "A" },
+            { id: 2, name: "ขันเขียว จานดำ", scores: [75, 80, 78], grade: "B" },
+            { id: 3, name: "ขันฟ้า จานลาย", scores: [95, 92, 94], grade: "A" },
+            { id: 4, name: "ขันขาว จานเดียว", scores: [65, 70, 68], grade: "C" }
+        ];
+
+        function displayStudents() {
+            let tableHtml = "<table><tr><th>ID</th><th>ชื่อ</th><th>คะแนนเฉลี่ย</th><th>เกรด</th></tr>";
+
+            students.map(student => {
+                let avgScore = student.scores.reduce((a, b) => a + b, 0) / student.scores.length;
+
+                tableHtml += `<tr>
+                                <td>${student.id}</td>
+                                <td>${student.name}</td>
+                                <td>${avgScore.toFixed(2)}</td>
+                                <td>${student.grade}</td>
+                              </tr>`;
+            });
+
+            tableHtml += "</table>";
+            document.getElementById("studentTable").innerHTML = tableHtml;
+
+            let gradeA = students.filter(s => s.grade === "A");
+
+            document.getElementById("gradeA").innerHTML = gradeA.map(s => s.name).join(", ");
+        }
+
+        window.onload = displayStudents;
+    </script>
+</body>
+
+</html>

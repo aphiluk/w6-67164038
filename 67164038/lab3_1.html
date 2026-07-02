@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.1: Home Loan Calculator</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: inline-block; width: 150px; font-weight: bold; }
+        input { padding: 5px; width: 200px; }
+        button { padding: 8px 15px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; max-width: 800px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: right; }
+        th { background-color: #f4f4f4; text-align: center; }
+        #result { margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 5px; max-width: 770px; }
+    </style>
+</head>
+<body>
+
+    <h2>ฟอร์มคำนวณสินเชื่อบ้าน</h2>
+    
+    <div class="form-group">
+        <label for="salary">เงินเดือน (บาท):</label>
+        <input type="number" id="salary" placeholder="เช่น 30000" value="30000">
+    </div>
+    <div class="form-group">
+        <label for="loanAmount">วงเงินกู้ (บาท):</label>
+        <input type="number" id="loanAmount" placeholder="เช่น 2000000" value="2000000">
+    </div>
+    <div class="form-group">
+        <label for="interestRate">ดอกเบี้ยต่อปี (%):</label>
+        <input type="number" id="interestRate" placeholder="เช่น 5.5" value="5.5" step="0.1">
+    </div>
+    <div class="form-group">
+        <label for="years">ระยะเวลากู้ (ปี):</label>
+        <input type="number" id="years" placeholder="เช่น 30" value="30">
+    </div>
+    <button onclick="calculateLoan()">คำนวณค่างวด</button>
+
+    <div id="result"></div>
+    <div id="tableResult"></div>
+
+    <script>
+        function calculateLoan() {
+            let monthlySalary = parseFloat(document.getElementById("salary").value);
+            let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+            let interestRate = parseFloat(document.getElementById("interestRate").value) / 100 / 12;
+            let years = parseInt(document.getElementById("years").value);
+            let months = years * 12;
+
+
+            let maxLoan = monthlySalary * 200;
+            if (loanAmount > maxLoan) {
+                alert(`วงเงินกู้สูงสุดคือ ${maxLoan.toFixed(2)} บาท (200 เท่าของเงินเดือน)`);
+                return;
+            }
+
+            let monthlyPayment = (loanAmount * interestRate * Math.pow(1 + interestRate, months)) / (Math.pow(1 + interestRate, months) - 1);
+
+            if (isNaN(monthlyPayment) || !isFinite(monthlyPayment)) {
+                monthlyPayment = loanAmount / months;
+            }
+
+
+            let resultDiv = document.getElementById("result");
+            resultDiv.innerHTML = `
+                <h4 style="margin-top: 0;">สรุปสินเชื่อบ้าน</h4>
+                <p>วงเงินกู้: ${loanAmount.toFixed(2)} บาท</p>
+                <p>อัตราดอกเบี้ย: ${(parseFloat(document.getElementById("interestRate").value)).toFixed(2)}% ต่อปี</p>
+                <p>ระยะเวลา: ${years} ปี (${months} เดือน)</p>
+                <p><strong>ค่างวดต่อเดือน: ${monthlyPayment.toFixed(2)} บาท</strong></p>
+                <p>รวมทั้งสิ้น: ${(monthlyPayment * months).toFixed(2)} บาท</p>
+                <p style="margin-bottom: 0;">ดอกเบี้ยรวม: ${(monthlyPayment * months - loanAmount).toFixed(2)} บาท</p>
+            `;
+
+            let tableHtml = `<table>
+                <tr>
+                    <th>งวดที่</th>
+                    <th>ค่างวด (บาท)</th>
+                    <th>เงินต้น (บาท)</th>
+                    <th>ดอกเบี้ย (บาท)</th>
+                    <th>คงเหลือ (บาท)</th>
+                </tr>`;
+            
+            let remaining = loanAmount;
+            
+            for (let i = 1; i <= months; i++) {
+                let interest = remaining * interestRate;
+                let principal = monthlyPayment - interest;
+                remaining -= principal;
+                
+                tableHtml += `<tr>
+                    <td style="text-align: center;">${i}</td>
+                    <td>${monthlyPayment.toFixed(2)}</td>
+                    <td>${principal.toFixed(2)}</td>
+                    <td>${interest.toFixed(2)}</td>
+                    <td>${Math.max(0, remaining).toFixed(2)}</td>
+                </tr>`;
+            }
+            
+            tableHtml += `</table>`;
+            document.getElementById("tableResult").innerHTML = tableHtml;
+        }
+    </script>
+</body>
+</html>

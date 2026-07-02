@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 5.1: ระบบคำนวณราคาสินค้าและส่วนลด</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        .product-list {
+            margin-bottom: 20px;
+        }
+
+        .product-item {
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            max-width: 400px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>เลือกสินค้าที่ต้องการ</h2>
+    <div id="productList" class="product-list"></div>
+
+    <button onclick="calculateTotal()">คำนวณราคาสุทธิ</button>
+
+    <div id="result"></div>
+
+    <script>
+        const products = [
+            { id: "p1", name: "เสื้อเชิ้ต", price: 350 },
+            { id: "p2", name: "กางเกงสแล็ค", price: 600 },
+            { id: "p3", name: "รองเท้าหนัง", price: 1200 },
+            { id: "p4", name: "เข็มขัด", price: 250 }
+        ];
+
+        function renderProducts() {
+            let html = "";
+            products.forEach(item => {
+                html += `
+                    <div class="product-item">
+                        <label>
+                            <input type="checkbox" class="product-checkbox" value="${item.price}"> 
+                            ${item.name} - ราคา ${item.price} บาท
+                        </label>
+                    </div>
+                `;
+            });
+            document.getElementById("productList").innerHTML = html;
+        }
+
+        function calculateTotal() {
+            let checkboxes = document.querySelectorAll(".product-checkbox:checked");
+            let subTotal = 0;
+            let discount = 0;
+            let discountRate = "0%";
+
+            checkboxes.forEach(cb => {
+                subTotal += parseFloat(cb.value);
+            });
+
+            if (subTotal > 1000) {
+                discount = subTotal * 0.15;
+                discountRate = "15%";
+            } else if (subTotal > 500) {
+                discount = subTotal * 0.10;
+                discountRate = "10%";
+            }
+
+            let netTotal = subTotal - discount;
+
+            // แสดงผลลัพธ์
+            document.getElementById("result").innerHTML = `
+                <p>ราคารวม: <strong>${subTotal.toFixed(2)}</strong> บาท</p>
+                <p>ส่วนลด (${discountRate}): <strong><span style="color:red;">-${discount.toFixed(2)}</span></strong> บาท</p>
+                <hr>
+                <p style="font-size: 1.2em;">ยอดสุทธิที่ต้องชำระ: <strong><span style="color:green;">${netTotal.toFixed(2)}</span></strong> บาท</p>
+            `;
+        }
+
+        window.onload = renderProducts;
+    </script>
+</body>
+
+</html>

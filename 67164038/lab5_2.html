@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 5.2: ระบบคำนวณค่าจัดส่ง</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            width: 120px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            padding: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border: 1px solid #ccc;
+            max-width: 350px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>ระบบคำนวณค่าจัดส่งสินค้า</h2>
+
+    <div class="form-group">
+        <label>ราคาสินค้า (บาท):</label>
+        <input type="number" id="productPrice" placeholder="ระบุราคาสินค้า" value="0" min="0">
+    </div>
+
+    <div class="form-group">
+        <label>รูปแบบการจัดส่ง:</label>
+        <select id="shippingMethod">
+            <option value="50">EMS (50 บาท)</option>
+            <option value="30">ลงทะเบียน (30 บาท)</option>
+            <option value="15">ธรรมดา (15 บาท)</option>
+        </select>
+    </div>
+
+    <button onclick="calculateShipping()">คำนวณยอดรวม</button>
+
+    <div id="result"></div>
+
+    <script>
+        function calculateShipping() {
+            let price = parseFloat(document.getElementById("productPrice").value);
+            let shippingCost = parseFloat(document.getElementById("shippingMethod").value);
+            let shippingNote = "";
+
+
+            if (isNaN(price) || price < 0) {
+                alert("กรุณาระบุราคาสินค้าให้ถูกต้อง");
+                return;
+            }
+
+            if (price >= 500) {
+                shippingCost = 0;
+                shippingNote = ' <span style="color: red; font-size: 0.9em;">(โปรโมชั่น: ส่งฟรี!)</span>';
+            }
+
+            let total = price + shippingCost;
+
+            document.getElementById("result").innerHTML = `
+                <p>ค่าสินค้า: <strong>${price.toFixed(2)}</strong> บาท</p>
+                <p>ค่าจัดส่ง: <strong>${shippingCost.toFixed(2)}</strong> บาท ${shippingNote}</p>
+                <hr>
+                <p style="font-size: 1.2em;">ยอดรวมทั้งสิ้น: <strong>${total.toFixed(2)}</strong> บาท</p>
+            `;
+        }
+    </script>
+</body>
+
+</html>

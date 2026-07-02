@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณสินเชื่อบ้านแบบลดต้นลดดอก</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f5;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-top: 0;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        input[readonly] {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .summary-panel {
+            background-color: var(--bg-color);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .summary-panel h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .highlight {
+            color: var(--success-color);
+            font-size: 1.2em;
+        }
+
+        .table-container {
+            margin-top: 30px;
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background-color: #f1f3f5;
+        }
+
+        .error-msg {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>ระบบคำนวณสินเชื่อบ้าน (ลดต้นลดดอก)</h2>
+
+        <div class="grid-container">
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="homePrice">ราคาบ้าน (บาท):</label>
+                    <input type="number" id="homePrice" placeholder="เช่น 3000000" min="0"
+                        oninput="calculateLoanAmount()">
+                </div>
+
+                <div class="form-group">
+                    <label for="downPayment">เงินดาวน์ (บาท):</label>
+                    <input type="number" id="downPayment" placeholder="เช่น 300000" min="0"
+                        oninput="calculateLoanAmount()">
+                    <div id="errorDownPayment" class="error-msg">เงินดาวน์ต้องไม่เกินราคาบ้าน!</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loanAmount">วงเงินกู้สุทธิ (บาท) - คำนวณอัตโนมัติ:</label>
+                    <input type="text" id="loanAmount" readonly placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label for="interestRate">อัตราดอกเบี้ย (% ต่อปี):</label>
+                    <input type="number" id="interestRate" placeholder="เช่น 5" step="0.1" min="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="loanTerm">ระยะเวลาผ่อน (ปี):</label>
+                    <select id="loanTerm">
+                        <option value="10">10 ปี</option>
+                        <option value="20">20 ปี</option>
+                        <option value="30" selected>30 ปี</option>
+                    </select>
+                </div>
+
+                <button onclick="calculateMortgage()">คำนวณสินเชื่อ</button>
+                <div id="mainError" class="error-msg" style="text-align: center; margin-top: 10px;">
+                    กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง</div>
+            </div>
+
+            <div class="summary-panel" id="summaryPanel">
+                <h3>ผลการคำนวณสรุป</h3>
+                <div class="summary-item">
+                    <span class="summary-label">วงเงินกู้สุทธิ:</span>
+                    <span class="summary-value" id="resLoanAmount">0.00 ฿</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">จำนวนงวดทั้งหมด:</span>
+                    <span class="summary-value" id="resTotalMonths">0 งวด</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">ค่างวดต่อเดือน:</span>
+                    <span class="summary-value highlight" id="resMonthlyPayment">0.00 ฿</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">ดอกเบี้ยรวมทั้งสัญญา:</span>
+                    <span class="summary-value" style="color: #e74c3c;" id="resTotalInterest">0.00 ฿</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">ยอดชำระรวมทั้งหมด:</span>
+                    <span class="summary-value highlight" id="resTotalPayment">0.00 ฿</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container" id="tableContainer" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>งวดที่</th>
+                        <th>ยอดชำระ (บาท)</th>
+                        <th>เงินต้น (บาท)</th>
+                        <th>ดอกเบี้ย (บาท)</th>
+                        <th>เงินต้นคงเหลือ (บาท)</th>
+                    </tr>
+                </thead>
+                <tbody id="amortizationBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const formatCurrency = (amount) => {
+            return amount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+        
+        function calculateLoanAmount() {
+            let homePrice = parseFloat(document.getElementById('homePrice').value) || 0;
+            let downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+            let errorMsg = document.getElementById('errorDownPayment');
+
+            if (downPayment > homePrice) {
+                errorMsg.style.display = 'block';
+                document.getElementById('loanAmount').value = "ข้อมูลไม่ถูกต้อง";
+                return 0;
+            } else {
+                errorMsg.style.display = 'none';
+                let loan = homePrice - downPayment;
+                document.getElementById('loanAmount').value = formatCurrency(loan);
+                return loan;
+            }
+        }
+
+        function calculateMortgage() {
+            let homePrice = parseFloat(document.getElementById('homePrice').value);
+            let downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+            let annualInterestRate = parseFloat(document.getElementById('interestRate').value);
+            let years = parseInt(document.getElementById('loanTerm').value);
+            let mainError = document.getElementById('mainError');
+
+            if (isNaN(homePrice) || homePrice <= 0 || isNaN(annualInterestRate) || annualInterestRate <= 0 || downPayment > homePrice) {
+                mainError.style.display = 'block';
+                return;
+            }
+            mainError.style.display = 'none';
+
+            let principal = homePrice - downPayment;
+            let totalMonths = years * 12;
+            let monthlyInterestRate = (annualInterestRate / 100) / 12;
+            let mathPower = Math.pow(1 + monthlyInterestRate, totalMonths);
+            let monthlyPayment = (principal * monthlyInterestRate * mathPower) / (mathPower - 1);
+            let remainingBalance = principal;
+            let totalInterestPaid = 0;
+            let tableHTML = "";
+
+            for (let month = 1; month <= totalMonths; month++) {
+                let interestForMonth = remainingBalance * monthlyInterestRate;
+                let principalForMonth = monthlyPayment - interestForMonth;
+
+                remainingBalance -= principalForMonth;
+
+                if (month === totalMonths || remainingBalance < 0) {
+                    principalForMonth += remainingBalance;
+                    monthlyPayment = principalForMonth + interestForMonth;
+                    remainingBalance = 0;
+                }
+
+                totalInterestPaid += interestForMonth;
+
+                tableHTML += `<tr>
+                <td>${month}</td>
+                <td>${formatCurrency(monthlyPayment)}</td>
+                <td>${formatCurrency(principalForMonth)}</td>
+                <td>${formatCurrency(interestForMonth)}</td>
+                <td>${formatCurrency(remainingBalance)}</td>
+            </tr>`;
+            }
+
+            let totalPaymentPaid = principal + totalInterestPaid;
+
+            document.getElementById('resLoanAmount').innerText = formatCurrency(principal) + ' ฿';
+            document.getElementById('resTotalMonths').innerText = totalMonths + ' งวด';
+            document.getElementById('resMonthlyPayment').innerText = formatCurrency(monthlyPayment) + ' ฿';
+            document.getElementById('resTotalInterest').innerText = formatCurrency(totalInterestPaid) + ' ฿';
+            document.getElementById('resTotalPayment').innerText = formatCurrency(totalPaymentPaid) + ' ฿';
+
+            document.getElementById('amortizationBody').innerHTML = tableHTML;
+            document.getElementById('tableContainer').style.display = 'block';
+        }
+    </script>
+
+</body>
+
+</html>

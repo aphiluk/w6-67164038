@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.2a: เลือกสินค้า (sessionStorage)</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        .product {
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            max-width: 300px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>เลือกสินค้าลงตะกร้า (sessionStorage)</h2>
+
+    <div class="product">
+        <label><input type="checkbox" class="item" value="เสื้อยืด" data-price="250"> เสื้อยืด (250 บาท)</label>
+    </div>
+    <div class="product">
+        <label><input type="checkbox" class="item" value="กางเกงยีนส์" data-price="890"> กางเกงยีนส์ (890 บาท)</label>
+    </div>
+    <div class="product">
+        <label><input type="checkbox" class="item" value="รองเท้าผ้าใบ" data-price="1200"> รองเท้าผ้าใบ (1200
+            บาท)</label>
+    </div>
+
+    <button onclick="saveToSession()">เพิ่มลงตะกร้า</button>
+    <br><br>
+    <a href="lab4_2b.html">ไปหน้าตะกร้าสินค้า</a>
+
+    <script>
+        function saveToSession() {
+            let checkboxes = document.querySelectorAll('.item:checked');
+            let cart = [];
+
+            checkboxes.forEach((cb) => {
+                cart.push({
+                    name: cb.value,
+                    price: parseFloat(cb.getAttribute('data-price'))
+                });
+            });
+
+            sessionStorage.setItem('shoppingCart', JSON.stringify(cart));
+            alert(`เพิ่มสินค้า ${cart.length} ชิ้นลงตะกร้าชั่วคราวแล้ว!`);
+        }
+    </script>
+</body>
+
+</html>

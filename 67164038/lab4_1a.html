@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.1a: ฟอร์มเก็บข้อมูล (localStorage)</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            width: 100px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            padding: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>กรอกข้อมูลส่วนตัวเพื่อบันทึกลง localStorage</h2>
+
+    <div class="form-group">
+        <label>ชื่อ-สกุล:</label>
+        <input type="text" id="name" placeholder="ระบุชื่อ">
+    </div>
+    <div class="form-group">
+        <label>อีเมล:</label>
+        <input type="email" id="email" placeholder="ระบุอีเมล">
+    </div>
+    <div class="form-group">
+        <label>เบอร์โทร:</label>
+        <input type="text" id="phone" placeholder="ระบุเบอร์โทร">
+    </div>
+    <div class="form-group">
+        <label>Theme:</label>
+        <select id="theme">
+            <option value="light">Light Mode (สว่าง)</option>
+            <option value="dark">Dark Mode (มืด)</option>
+        </select>
+    </div>
+
+    <button onclick="saveToLocalStorage()">บันทึกข้อมูล</button>
+    <br><br>
+    <a href="lab4_1b.html">ไปหน้าแสดงผล</a>
+
+    <script>
+        function saveToLocalStorage() {
+            let userData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                theme: document.getElementById('theme').value
+            };
+
+            localStorage.setItem('userProfile', JSON.stringify(userData));
+            alert("บันทึกข้อมูลลง localStorage เรียบร้อยแล้ว!");
+        }
+    </script>
+</body>
+
+</html>

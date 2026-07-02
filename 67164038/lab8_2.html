@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 8.2: คำนวณภาษีมูลค่าเพิ่มและส่วนลด</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background-color: #f4f7f6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* เอาสไตล์ของปุ่มออกไปแล้วเพื่อความสะอาดของโค้ด */
+
+        .result-section {
+            margin-top: 10px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #ccc;
+        }
+        
+        .result-section:last-child {
+            border-bottom: none;
+        }
+
+        h3 {
+            color: #0056b3;
+            border-left: 4px solid #0056b3;
+            padding-left: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+        }
+
+        td:nth-child(2),
+        td:nth-child(3),
+        td:nth-child(4) {
+            text-align: right;
+        }
+
+        .summary-table {
+            width: 50%;
+            float: right;
+            margin-top: 0;
+        }
+
+        .summary-table th {
+            background-color: #f8f9fa;
+            color: #333;
+            text-align: right;
+        }
+
+        .summary-table td {
+            font-weight: bold;
+            color: #d9534f;
+        }
+
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container clearfix">
+        <h2 style="text-align: center;">ระบบใบเสร็จสินค้า (ลดหย่อนและ VAT)</h2>
+
+        <div id="container-for" class="result-section clearfix"></div>
+        <div id="container-while" class="result-section clearfix"></div>
+        <div id="container-dowhile" class="result-section clearfix"></div>
+    </div>
+
+    <script>
+        const products = [
+            { name: "Keyboard", price: 1200, qty: 2 },
+            { name: "Mouse", price: 500, qty: 3 },
+            { name: "Monitor", price: 4500, qty: 1 },
+            { name: "Speaker", price: 1500, qty: 1 },
+            { name: "Headphones", price: 800, qty: 2 }
+        ];
+
+        function generateTable(loopType, targetId, title) {
+            let tableHtml = `<h3>${title}</h3>
+                            <table>
+                                <tr>
+                                    <th>ชื่อสินค้า</th>
+                                    <th>ราคา (บาท)</th>
+                                    <th>จำนวน</th>
+                                    <th>รวม (บาท)</th>
+                                </tr>`;
+
+            let totalBeforeDiscount = 0;
+
+            if (loopType === 'for') {
+                for (let i = 0; i < products.length; i++) {
+                    let itemTotal = products[i].price * products[i].qty;
+                    totalBeforeDiscount += itemTotal;
+                    tableHtml += getRowHtml(products[i], itemTotal);
+                }
+            }
+            else if (loopType === 'while') {
+                let i = 0;
+                while (i < products.length) {
+                    let itemTotal = products[i].price * products[i].qty;
+                    totalBeforeDiscount += itemTotal;
+                    tableHtml += getRowHtml(products[i], itemTotal);
+                    i++;
+                }
+            }
+            else if (loopType === 'dowhile') {
+                let i = 0;
+                if (products.length > 0) {
+                    do {
+                        let itemTotal = products[i].price * products[i].qty;
+                        totalBeforeDiscount += itemTotal;
+                        tableHtml += getRowHtml(products[i], itemTotal);
+                        i++;
+                    } while (i < products.length);
+                }
+            }
+
+            tableHtml += `</table>`;
+
+            let discount = 0;
+            if (totalBeforeDiscount >= 10000) {
+                discount = totalBeforeDiscount * 0.10;
+            } else if (totalBeforeDiscount >= 5000) {
+                discount = totalBeforeDiscount * 0.05;
+            }
+
+            let priceAfterDiscount = totalBeforeDiscount - discount;
+            let vat = priceAfterDiscount * 0.07;
+            let netTotal = priceAfterDiscount + vat;
+
+            let summaryHtml = `
+            <table class="summary-table">
+                <tr><th>ยอดรวมก่อนส่วนลด:</th><td>${totalBeforeDiscount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td></tr>
+                <tr><th>ส่วนลด:</th><td>${discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td></tr>
+                <tr><th>ยอดหลังหักส่วนลด:</th><td>${priceAfterDiscount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td></tr>
+                <tr><th>VAT (7%):</th><td>${vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td></tr>
+                <tr><th>ยอดสุทธิที่ต้องชำระ:</th><td style="color: green; font-size: 1.2em;">${netTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td></tr>
+            </table>
+            `;
+            
+            document.getElementById(targetId).innerHTML = tableHtml + summaryHtml;
+        }
+
+        function getRowHtml(product, itemTotal) {
+            return `<tr>
+                <td>${product.name}</td>
+                <td>${product.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td>${product.qty}</td>
+                <td>${itemTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+            </tr>`;
+        }
+
+        window.onload = function () {
+            generateTable('for', 'container-for', 'ตารางที่ 1: สร้างด้วย For Loop');
+            generateTable('while', 'container-while', 'ตารางที่ 2: สร้างด้วย While Loop');
+            generateTable('dowhile', 'container-dowhile', 'ตารางที่ 3: สร้างด้วย Do-While Loop');
+        };
+    </script>
+
+</body>
+
+</html>

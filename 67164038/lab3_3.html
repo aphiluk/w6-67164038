@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.3: Electricity Bill Calculator</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            width: 220px;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 5px;
+            width: 150px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e68a00;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border-radius: 5px;
+            max-width: 400px;
+            border: 1px solid #ffe0b2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>ฟอร์มคำนวณค่าไฟฟ้าภายในบ้าน</h2>
+
+    <div class="form-group">
+        <label for="prevUnit">เลขหน่วยจดครั้งก่อน:</label>
+        <input type="number" id="prevUnit" placeholder="เช่น 1000" value="1000">
+    </div>
+    <div class="form-group">
+        <label for="currentUnit">เลขหน่วยจดครั้งนี้ (ปัจจุบัน):</label>
+        <input type="number" id="currentUnit" placeholder="เช่น 1350" value="1350">
+    </div>
+    <button onclick="calculateElectricity()">คำนวณค่าไฟ</button>
+
+    <div id="result"></div>
+
+    <script>
+        function calculateElectricity() {
+
+            let prevUnit = parseFloat(document.getElementById("prevUnit").value);
+            let currentUnit = parseFloat(document.getElementById("currentUnit").value);
+
+
+            if (currentUnit < prevUnit) {
+                alert("เลขหน่วยปัจจุบันต้องมากกว่าหรือเท่ากับเลขหน่วยครั้งก่อนครับ!");
+                return;
+            }
+
+
+            let usedUnit = currentUnit - prevUnit;
+            let ftRate = 0.65;
+            let energyCost = 0;
+
+
+            if (usedUnit <= 150) {
+                energyCost = usedUnit * 3.25;
+            } else if (usedUnit <= 400) {
+                energyCost = (150 * 3.25) + ((usedUnit - 150) * 4.22);
+            } else {
+                energyCost = (150 * 3.25) + (250 * 4.22) + ((usedUnit - 400) * 4.42);
+            }
+
+
+            let ftCost = usedUnit * ftRate;
+            let totalBeforeVat = energyCost + ftCost;
+            let vat = totalBeforeVat * 0.07;
+            let total = totalBeforeVat + vat;
+
+
+            document.getElementById("result").innerHTML = `
+                <h4 style="margin-top: 0; color: #d84315;">สรุปค่าไฟฟ้า</h4>
+                <p>จำนวนที่ใช้: <strong>${usedUnit}</strong> หน่วย</p>
+                <hr style="border: 0; border-top: 1px dashed #ccc;">
+                <p>ค่าพลังงานไฟฟ้า: ${energyCost.toFixed(2)} บาท</p>
+                <p>ค่า Ft (${ftRate} บาท/หน่วย): ${ftCost.toFixed(2)} บาท</p>
+                <p>รวมก่อนภาษี: ${totalBeforeVat.toFixed(2)} บาท</p>
+                <p>ภาษีมูลค่าเพิ่ม 7%: ${vat.toFixed(2)} บาท</p>
+                <hr style="border: 0; border-top: 1px solid #ccc;">
+                <p style="font-size: 1.1em;"><strong>รวมทั้งสิ้น: <span style="color: red;">${total.toFixed(2)}</span> บาท</strong></p>
+            `;
+        }
+    </script>
+</body>
+
+</html>

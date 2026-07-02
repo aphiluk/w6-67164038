@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.1b: แสดงผลข้อมูล (localStorage)</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .data-box {
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            max-width: 400px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .dark-theme {
+            background-color: #333;
+            color: #fff;
+        }
+
+        .dark-theme .data-box {
+            border-color: #555;
+            background-color: #444;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>ข้อมูลที่อ่านได้จาก localStorage</h2>
+
+    <div id="displayArea" class="data-box">ไม่มีข้อมูลในระบบ</div>
+
+    <button onclick="clearLocalStorage()">ล้างข้อมูล (Clear Data)</button>
+    <br><br>
+    <a href="lab4_1a.html" id="backLink"> กลับไปหน้ากรอกข้อมูล</a>
+
+    <script>
+        window.onload = function () {
+            let savedData = localStorage.getItem('userProfile');
+
+            if (savedData) {
+                let user = JSON.parse(savedData);
+
+                document.getElementById('displayArea').innerHTML = `
+                    <p><strong>ชื่อ:</strong> ${user.name}</p>
+                    <p><strong>อีเมล:</strong> ${user.email}</p>
+                    <p><strong>เบอร์โทร:</strong> ${user.phone}</p>
+                    <p><strong>Theme:</strong> ${user.theme}</p>
+                `;
+
+                if (user.theme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                    document.getElementById('backLink').style.color = '#ffeb3b';
+                }
+            }
+        };
+
+        function clearLocalStorage() {
+            localStorage.removeItem('userProfile');
+            alert("ล้างข้อมูลเรียบร้อยแล้ว!");
+            location.reload();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 1.5: Local Storage</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input {
+            padding: 8px;
+            width: 300px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin-right: 10px;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            background-color: #28a745;
+        }
+
+        .btn-clear {
+            background-color: #dc3545;
+        }
+
+        #userList {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Registration Form (with LocalStorage)</h2>
+
+    <form id="regForm" onsubmit="event.preventDefault(); validateForm();">
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="text" id="email" placeholder="Enter your email">
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone:</label>
+            <input type="text" id="phone" placeholder="Enter your phone number">
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" placeholder="Enter password (min 6 chars)">
+        </div>
+        <button type="submit" class="btn-submit">Submit</button>
+        <button type="button" class="btn-clear" onclick="clearStorage()">Clear Data</button>
+    </form>
+
+    <div id="userList"></div>
+
+    <script>
+        window.onload = displayUsers;
+
+        function validateForm() {
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let password = document.getElementById("password").value;
+            let errors = [];
+
+            if (name === "") errors.push("Please enter your name");
+            if (email === "" || !email.includes("@")) errors.push("Please enter a valid email address");
+            if (phone === "" || phone.length < 9 || isNaN(phone)) errors.push("Please enter a valid 10-digit phone number");
+            if (password.length < 6) errors.push("Password must be at least 6 characters long");
+
+            if (errors.length > 0) {
+                alert(errors.join("\n"));
+                return false;
+            }
+
+            alert("Registration successful!");
+
+            saveToLocalStorage({ name, email, phone, password });
+
+            document.getElementById("regForm").reset();
+            return true;
+        }
+
+        function saveToLocalStorage(userData) {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            users.push(userData);
+            localStorage.setItem("users", JSON.stringify(users));
+            displayUsers();
+        }
+
+        function displayUsers() {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            let html = "<h3>Registered Users</h3><ul>";
+
+            users.forEach((user, index) => {
+                html += `<li>${index + 1}. ${user.name} - ${user.email}</li>`;
+            });
+
+            html += "</ul>";
+
+            if (users.length === 0) {
+                html += "<p>No users registered yet.</p>";
+            }
+
+            document.getElementById("userList").innerHTML = html;
+        }
+
+        function clearStorage() {
+            if (confirm("Are you sure you want to clear all data?")) {
+                localStorage.removeItem("users");
+                displayUsers();
+                alert("Data cleared successfully");
+            }
+        }
+    </script>
+</body>
+
+</html>
